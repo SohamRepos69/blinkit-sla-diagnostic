@@ -221,3 +221,88 @@ B2 by cluster (SQL)
 ```
 
 Whitefield stands apart at 74.46%, while the Mumbai ranks are not meaningful because all four clusters sit between 83.43% and 83.72%.
+
+## B3. By category
+
+```
+B3 by category
+category
+Fruits & Vegetables          80.07
+Ice Cream & Frozen           83.07
+Personal Care & Household    84.82
+Grocery & Staples            85.56
+Dairy & Bakery               85.95
+Snacks & Beverages           86.06
+Name: on_time, dtype: float64
+B3 category by city
+city                       Bengaluru  Mumbai
+category
+Dairy & Bakery                 84.49   87.41
+Fruits & Vegetables            85.99   74.34
+Grocery & Staples              85.06   86.06
+Ice Cream & Frozen             81.89   84.23
+Personal Care & Household      84.94   84.69
+Snacks & Beverages             85.96   86.17
+B3 category by evening
+evening                    False  True
+category
+Dairy & Bakery             93.49  73.25
+Fruits & Vegetables        88.77  61.35
+Grocery & Staples          93.58  71.68
+Ice Cream & Frozen         93.67  72.34
+Personal Care & Household  93.49  70.56
+Snacks & Beverages         93.96  72.10
+```
+
+The Fruits & Vegetables weakness survives in Mumbai (74.34%, against 85.99% in Bengaluru), and it is the lowest category both in and outside the evening. The Ice Cream & Frozen weakness does not survive, because outside the evening it reaches 93.67%, in line with the other categories.
+
+
+## B4. Top 3 bottleneck patterns
+
+excess late orders = late orders − orders × overall late rate
+
+```
+Overall late rate: 15.74
+B4 by ['day_part']
+           orders  late_orders  compliance  excess_late
+day_part
+Evening      7387         2197       70.26       1034.0
+Night        1884          134       92.89       -162.6
+Midday       3253          240       92.62       -272.2
+Morning      3509          274       92.19       -278.5
+Afternoon    3739          268       92.83       -320.7
+B4 by ['cluster']
+              orders  late_orders  compliance  excess_late
+cluster
+Whitefield      2478          633       74.46        242.9
+Lower Parel     2534          420       83.43         21.0
+Andheri West    2466          404       83.62         15.7
+Powai           2460          402       83.66         14.7
+Bandra          2487          405       83.72         13.4
+Koramangala     2473          289       88.31       -100.4
+Indiranagar     2399          276       88.50       -101.7
+HSR Layout      2475          284       88.53       -105.7
+B4 by ['city', 'category']
+                                     orders  late_orders  compliance  excess_late
+city      category
+Mumbai    Fruits & Vegetables          1968          505       74.34        195.1
+Bengaluru Ice Cream & Frozen           1176          213       81.89         27.8
+Mumbai    Ice Cream & Frozen           1211          191       84.23          0.3
+Bengaluru Dairy & Bakery               1451          225       84.49         -3.5
+Mumbai    Personal Care & Household     934          143       84.69         -4.1
+Bengaluru Personal Care & Household     943          142       84.94         -6.5
+          Grocery & Staples            2704          404       85.06        -21.7
+          Snacks & Beverages           1645          231       85.96        -28.0
+Mumbai    Snacks & Beverages           1648          228       86.17        -31.5
+Bengaluru Fruits & Vegetables          1906          267       85.99        -33.1
+Mumbai    Dairy & Bakery               1461          184       87.41        -46.0
+          Grocery & Staples            2725          380       86.06        -49.0
+```
+
+| Rank | Segment | Orders | Compliance | Excess late orders | Pattern | Why |
+|---|---|---|---|---|---|---|
+| 1 | Evening (19 to 21) | 7,387 | 70.26% | 1034.0 | Evening orders are late far more often than at any other time | Hypothesis: too many orders at once for the staff and riders available |
+| 2 | Whitefield | 2,478 | 74.46% | 242.9 | Whitefield is much slower than the other seven clusters | Hypothesis: customers live farther from the store |
+| 3 | Mumbai, Fruits & Vegetables | 1,968 | 74.34% | 195.1 | This category is slow in Mumbai but not in Bengaluru | Hypothesis: picking and weighing takes longer in Mumbai stores |
+
+One order can be in more than one pattern, so the three numbers should not be added together.
