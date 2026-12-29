@@ -55,3 +55,23 @@ for columns in [["day_part"], ["cluster"], ["city", "category"]]:
     table["excess_late"] = (table["late_orders"] - table["orders"] * late_rate).round(1)
     print("B4 by", columns)
     print(table.sort_values("excess_late", ascending=False).to_string())
+def show_gap(name, segment, other):
+    """Print the gap in mean minutes between two groups, with its 95% interval."""
+    a, b = segment["delivery_minutes"], other["delivery_minutes"]
+    gap = a.mean() - b.mean()
+    se = (a.var() / len(a) + b.var() / len(b)) ** 0.5
+    print(name, "| gap:", round(gap, 2), "| 95% CI:", round(gap - 1.96 * se, 2), "to", round(gap + 1.96 * se, 2))
+
+evening = delivered["evening"]
+whitefield = delivered["cluster"] == "Whitefield"
+mumbai = delivered[delivered["city"] == "Mumbai"]
+fruit = mumbai["category"] == "Fruits & Vegetables"
+ice = delivered["category"] == "Ice Cream & Frozen"
+grocery = delivered["category"] == "Grocery & Staples"
+
+print("B5 evidence check")
+show_gap("Evening vs other day-parts", delivered[evening], delivered[~evening])
+show_gap("Whitefield vs other clusters", delivered[whitefield], delivered[~whitefield])
+show_gap("Mumbai Fruits & Veg vs other Mumbai categories", mumbai[fruit], mumbai[~fruit])
+show_gap("Ice Cream vs Grocery, all hours", delivered[ice], delivered[grocery])
+show_gap("Ice Cream vs Grocery, outside Evening", delivered[ice & ~evening], delivered[grocery & ~evening])

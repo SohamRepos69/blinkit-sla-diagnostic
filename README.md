@@ -306,3 +306,26 @@ Mumbai    Dairy & Bakery               1461          184       87.41        -46.
 | 3 | Mumbai, Fruits & Vegetables | 1,968 | 74.34% | 195.1 | This category is slow in Mumbai but not in Bengaluru | Hypothesis: picking and weighing takes longer in Mumbai stores |
 
 One order can be in more than one pattern, so the three numbers should not be added together.
+
+## B5. Evidence check
+
+gap = mean minutes (segment) − mean minutes (comparison), with 95% CI = gap ± 1.96 × SE
+
+```
+B5 evidence check
+Evening vs other day-parts | gap: 2.08 | 95% CI: 2.0 to 2.15
+Whitefield vs other clusters | gap: 1.34 | 95% CI: 1.23 to 1.45
+Mumbai Fruits & Veg vs other Mumbai categories | gap: 1.33 | 95% CI: 1.2 to 1.45
+Ice Cream vs Grocery, all hours | gap: 0.23 | 95% CI: 0.1 to 0.36
+Ice Cream vs Grocery, outside Evening | gap: -0.11 | 95% CI: -0.25 to 0.02
+```
+
+| Comparison | Includes zero? | Meaning |
+|---|---|---|
+| Evening vs other day-parts | No | Evening is slower |
+| Whitefield vs other clusters | No | Whitefield is slower |
+| Mumbai Fruits & Vegetables vs other Mumbai categories | No | This category is slower in Mumbai |
+| Ice Cream vs Grocery, all hours | No | Ice Cream looks slightly slower |
+| Ice Cream vs Grocery, outside Evening | Yes | No clear difference |
+
+Ice Cream & Frozen is not a bottleneck. It only looks slower across all hours, and the gap disappears outside the evening, so what looks like a category problem is really the evening problem.

@@ -15,3 +15,7 @@
 | Claude | A3 | Guide me through three SQL queries with blanks | Nothing found | Ran analysis.py, SQL and pandas gave the same figures |
 
 | Claude | A4 | Suggest influence and interest levels, draft the grid | Nothing found | Read each placement and agreed with the reason |
+
+| Claude | B1, B2 | Guide me through the time of day and cluster SQL with blanks | Nothing found | Ran both queries and read the results |
+
+| Claude | B3, B4, B5 | Write the pandas code with blanks and draft the README text | Nothing found | Ran analysis.py and compared the README numbers with my output |
