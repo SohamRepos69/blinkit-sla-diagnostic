@@ -90,3 +90,7 @@ print("6 drop in points:", round(weekly.iloc[0] - weekly.iloc[-1], 2))
 print("7 rider columns:", [c for c in raw.columns if "rider" in c])
 print("8 compliance outside Evening:", round(delivered.loc[~evening, "on_time"].mean(), 2),
       "| Whitefield orders:", whitefield.sum())
+print("E3 by distance (SQL)")
+print(pd.read_sql(open("sql/06_by_distance.sql").read(), con).to_string())
+print("Whitefield share of orders over 1.5 km:",
+      round((delivered.loc[delivered["distance_km"] > 1.5, "cluster"] == "Whitefield").mean() * 100, 2))

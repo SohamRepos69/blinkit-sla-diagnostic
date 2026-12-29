@@ -29,3 +29,7 @@ I used Claude as a tutor for this project. It wrote most of the code with blanks
 | Claude | D3 | Turn the cleaning code into three functions, with blanks | Nothing found | Ran pipeline.py, figures match A1 and A3 |
 
 | Claude | E1 | Turn my recommendations into the memo format | My new store idea was changed to a study, because the data does not prove it would help | The evening riders, pre-packing and store ideas are mine. Checked the numbers against my output |
+
+| Claude | E2 | Draft the explainer from my answers | Nothing found | The "84 out of 100" explanation is mine. Checked the numbers against my output |
+
+| Claude | E3 | Write the distance query and draft the conclusion | Nothing found | The distance idea was mine. Ran the query and compared the README with my output |

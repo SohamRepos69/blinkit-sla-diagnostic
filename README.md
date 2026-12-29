@@ -428,3 +428,30 @@ Check evening compliance every week during the trial and compare it with 70.26%.
 ### Limitations
 
 The data is synthetic and covers only four weeks. It shows where and when orders are late, not why, so the cause is unknown. It has no rider, weather or staffing columns. The actions above are based on hypotheses, which is why they start as trials. One order can be in more than one pattern, so the excess late orders should not be added together.
+
+## E2. Explainer for a dark-store manager
+
+**What does "84% compliance" mean?** Out of every 100 orders we delivered, about 84 reached the customer within 10 minutes and about 16 did not. Our target is 90 out of 100.
+
+**The average delivery takes under 8 minutes, so why is there a problem?** An average mixes fast and slow orders together. Take two orders: one takes 3 minutes and one takes 13. The average is 8 minutes, which looks fine, but one customer still waited too long. Our average is 7.68 minutes, and 3,113 orders were still late. So we count late orders, not only the average.
+
+**What does a 95% interval tell you?** We only looked at four weeks, so our numbers are a good estimate, not perfect. The interval is the range where the true number probably is. Evening orders take about 2.08 minutes longer, and the interval is 2.0 to 2.15 minutes. The whole range is above zero, so evenings really are slower. If a range includes zero, there may be no real difference.
+
+## E3. Extension X1: distance
+
+Query: `sql/06_by_distance.sql`. The columns ending in `no_wf` leave out Whitefield, the weakest cluster.
+
+```
+E3 by distance (SQL)
+          distance  orders  compliance  orders_no_wf  compliance_no_wf
+0   1 Under 1.0 km   10339       91.04         10023             91.08
+1  2 1.0 to 1.5 km    5545       82.02          4822             81.56
+2    3 Over 1.5 km    3888       69.39          2449             71.54
+Whitefield share of orders over 1.5 km: 37.01
+```
+
+- Compliance falls as distance grows, from 91.04% under 1 km to 69.39% over 1.5 km. Only the group under 1 km meets the 90% target.
+- Without Whitefield the same pattern remains, from 91.08% to 71.54%.
+- **Conclusion:** distance is a bottleneck in its own right, not only a Whitefield effect.
+- Whitefield is one of 8 clusters but has 37.01% of the orders over 1.5 km. Hypothesis: long distances are a large part of why it is slow.
+- This supports studying a closer store, but it does not prove that a new store would be worth its cost.
