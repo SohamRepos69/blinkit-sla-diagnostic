@@ -26,7 +26,7 @@ HOUR_W = [2, 4, 5, 4, 3, 4, 4, 3, 3, 3, 4, 6, 9, 10, 8, 5, 3]
 SPELL = {"Mumbai": ["Mumbai", "mumbai", "Mumbai "], "Bengaluru": ["Bengaluru", "Bangalore", "bengaluru"]}
 
 rows, n_id = [], 100000
-for d in range(28):  # 2 Nov 2026 (Mon) to 29 Nov 2026
+for d in range(28):                                   # 2 Nov 2026 (Mon) to 29 Nov 2026
     day = date(2026, 11, 2) + timedelta(days=d)
     week = d // 7 + 1
     hw = [x * (1 + 0.12 * (week - 1)) if 19 <= h <= 21 else x for h, x in zip(HOURS, HOUR_W)]
@@ -52,14 +52,12 @@ for d in range(28):  # 2 Nov 2026 (Mon) to 29 Nov 2026
         rows.append([f"QC{n_id}", f"C{1000 + int(u() * 6000)}", sid, SPELL[city][int(u() * 3)], ts, cat,
                      items, value, round(dist, 2), "" if cancelled else mins,
                      "cancelled" if cancelled else "delivered"])
-
-dups = [list(rows[int(u() * len(rows))]) for _ in range(240)]  # exact duplicate rows
+dups = [list(rows[int(u() * len(rows))]) for _ in range(240)]               # exact duplicate rows
 tests = [[f"QCT{i + 1:03d}", "test_01", "S01", "test", f"2026-11-{10 + i % 10:02d} 11:{i:02d}:00",
-          "Grocery & Staples", 1, 100, 0.5, 1.0, "delivered"] for i in range(30)]  # test records
+          "Grocery & Staples", 1, 100, 0.5, 1.0, "delivered"] for i in range(30)]   # test records
 allrows = rows + dups + tests
-for i in range(len(allrows) - 1, 0, -1):  # seeded shuffle
+for i in range(len(allrows) - 1, 0, -1):                                    # seeded shuffle
     j = int(u() * (i + 1)); allrows[i], allrows[j] = allrows[j], allrows[i]
-
 with open("orders_raw.csv", "w", newline="") as f:
     w = csv.writer(f)
     w.writerow(["order_id", "customer_id", "store_id", "city", "order_ts", "category", "items",
