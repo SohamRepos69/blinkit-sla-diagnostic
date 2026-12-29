@@ -455,3 +455,20 @@ Whitefield share of orders over 1.5 km: 37.01
 - **Conclusion:** distance is a bottleneck in its own right, not only a Whitefield effect.
 - Whitefield is one of 8 clusters but has 37.01% of the orders over 1.5 km. Hypothesis: long distances are a large part of why it is slow.
 - This supports studying a closer store, but it does not prove that a new store would be worth its cost.
+
+
+## E4. AI-use log
+
+The full log and validation note are in `docs/AI_LOG.md`.
+
+## E5. Run order
+
+```
+pip install pandas
+python make_data.py
+python clean.py
+python pipeline.py
+python analysis.py
+```
+
+`make_data.py` is the supplied script. `clean.py` writes `orders_clean.csv`, which `analysis.py` needs. The SQL files in `sql/` are run by `analysis.py`.
