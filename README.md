@@ -1,139 +1,69 @@
-# blinkit-sla-diagnostic
+# Blinkit Delivery SLA Diagnostic
 
-
-
-\# Blinkit Delivery SLA Diagnostic
-
-
-
-\## A1. Clean the data
-
-
+## A1. Clean the data
 
 | Check | Rows |
-
 |---|---|
-
 | Raw rows | 20,702 |
-
 | Duplicates removed | 240 |
-
 | Test records removed | 30 |
-
 | Clean rows | 20,432 |
-
 | Cancelled | 660 |
-
 | Delivered | 19,772 |
 
-
-
-\- \*\*Duplicates:\*\* if kept, some orders are counted twice and the totals are too high.
-
-\- \*\*Test records:\*\* they all took 1.0 minute, so keeping them makes compliance look better than it is.
-
-\- \*\*City names:\*\* if not fixed, each city splits into several groups and the city results are wrong.
-
-
+- **Duplicates:** if kept, some orders are counted twice and the totals are too high.
+- **Test records:** they all took 1.0 minute, so keeping them makes compliance look better than it is.
+- **City names:** if not fixed, each city splits into several groups and the city results are wrong.
 
 Output of `python clean.py`:
 
-
-
 ```
-
 Raw rows: 20702
-
 city
-
 Bangalore    3500
-
 Mumbai       3488
-
 mumbai       3457
-
 Mumbai       3439
-
 bengaluru    3415
-
 Bengaluru    3373
-
 test           30
-
 Name: count, dtype: int64
-
 After removing duplicates: 20462
-
 After removing test records: 20432
-
 city
-
 Mumbai       10276
-
 Bengaluru    10156
-
 Name: count, dtype: int64
-
 Duplicates removed: 240
-
 Cancelled: 660
-
 Delivered: 19772
-
 Test records removed: 30
-
 ```
 
-
-
-\## A2. KPI card
-
-
+## A2. KPI card
 
 | Field | Value |
-
 |---|---|
-
 | Name | SLA Compliance |
-
 | Definition | Share of delivered orders that arrive within 10 minutes |
-
 | Question Answered | Are we keeping the 10-minute promise? |
-
 | Formula | On-time delivered orders ÷ delivered orders |
-
 | Counted On | 19,772 delivered orders (cancelled orders not included) |
-
 | Cut By | City, cluster, time of day, category, week |
-
 | Target | 90% in every city |
-
 | Starting Point | 84.26% (2 to 29 Nov 2026) |
-
 | Owner | Regional operations director (Assumption) |
-
-| Source | orders\_clean.csv |
-
-
+| Source | orders_clean.csv |
 
 Output of `python analysis.py`:
 
-
-
 ```
-
 Compliance with <= 10: 84.26
-
 Compliance with < 10: 83.38
-
 Orders at exactly 10.0 minutes: 173
-
 ```
-
-
 
 173 orders sit at exactly 10.0 minutes. I publish the <= 10 version, because the brief says 10 minutes counts as on time. One symbol matters because `<` only counts orders under 10 minutes, so these 173 orders would become late and compliance would drop from 84.26% to 83.38%.
-
 
 ## A3. Baseline in SQL
 
@@ -202,7 +132,6 @@ B1 by time of day (SQL)
 
 Evening (19 to 21) is the only day-part below the 90% target, at 70.26%, while the other four are between 92.19% and 92.89%.
 
-
 ## B2. By dark-store cluster
 
 Query: `sql/05_by_cluster.sql`
@@ -255,7 +184,6 @@ Snacks & Beverages         93.96  72.10
 ```
 
 The Fruits & Vegetables weakness survives in Mumbai (74.34%, against 85.99% in Bengaluru), and it is the lowest category both in and outside the evening. The Ice Cream & Frozen weakness does not survive, because outside the evening it reaches 93.67%, in line with the other categories.
-
 
 ## B4. Top 3 bottleneck patterns
 
@@ -333,6 +261,7 @@ Ice Cream & Frozen is not a bottleneck. It only looks slower across all hours, a
 ## C1 to C3. Dashboard specification
 
 The full answers for C1, C2 and C3 are in `dashboard_spec.md`. All figures there come from the A3, B1, B2, B3 and B4 outputs above.
+
 ## D1. First-read prompt
 
 **Task:** Give me a first read of `orders_raw.csv`, a file of delivery orders.
@@ -347,6 +276,7 @@ The full answers for C1, C2 and C3 are in `dashboard_spec.md`. All figures there
 3. Quality issues, with row counts
 4. Three headline numbers, each with the code used
 5. Questions for the data owner
+
 ## D2. Audit of the AI draft
 
 ```
@@ -455,7 +385,6 @@ Whitefield share of orders over 1.5 km: 37.01
 - **Conclusion:** distance is a bottleneck in its own right, not only a Whitefield effect.
 - Whitefield is one of 8 clusters but has 37.01% of the orders over 1.5 km. Hypothesis: long distances are a large part of why it is slow.
 - This supports studying a closer store, but it does not prove that a new store would be worth its cost.
-
 
 ## E4. AI-use log
 
