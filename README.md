@@ -165,3 +165,59 @@ A3 by week (SQL)
 - SQL and pandas give the same figures, overall and by city.
 - Both cities are below the 90% target.
 - Compliance falls every week, from 86.51% in week 1 to 81.26% in week 4, a drop of 5.25 percentage points.
+
+## A4. Stakeholders
+
+| | Low interest | High interest |
+|---|---|---|
+| **High influence** | **Keep satisfied:** Finance | **Manage closely:** Regional operations director, City operations heads |
+| **Low influence** | **Monitor:** Data team | **Keep informed:** Dark-store managers |
+
+Action for each quadrant:
+
+- **Manage closely:** review the results with them every week and agree on the fixes.
+- **Keep satisfied:** send a short summary, and involve them when a fix costs money.
+- **Keep informed:** send each store its own numbers and ask what is slowing it down.
+- **Monitor:** contact them when the data or the dashboard needs a change.
+
+| Ask | Need | Build |
+|---|---|---|
+| "Find out why fewer orders arrive within 10 minutes" | Know which times, clusters and categories cause the most late orders | A diagnosis of the top 3 bottlenecks and a regional dashboard |
+
+The regional operations director needs to review the top delivery bottlenecks every week so that both cities can get back to the 90% target.
+
+## B1. By time of day
+
+Query: `sql/04_by_daypart.sql`
+
+```
+B1 by time of day (SQL)
+      day_part  orders  late_orders  compliance
+0    1 Morning    3509          274       92.19
+1     2 Midday    3253          240       92.62
+2  3 Afternoon    3739          268       92.83
+3    4 Evening    7387         2197       70.26
+4      5 Night    1884          134       92.89
+```
+
+Evening (19 to 21) is the only day-part below the 90% target, at 70.26%, while the other four are between 92.19% and 92.89%.
+
+
+## B2. By dark-store cluster
+
+Query: `sql/05_by_cluster.sql`
+
+```
+B2 by cluster (SQL)
+        city       cluster  orders  late_orders  compliance  worst_rank
+0  Bengaluru    Whitefield    2478          633       74.46           1
+1  Bengaluru   Koramangala    2473          289       88.31           2
+2  Bengaluru   Indiranagar    2399          276       88.50           3
+3  Bengaluru    HSR Layout    2475          284       88.53           4
+4     Mumbai   Lower Parel    2534          420       83.43           1
+5     Mumbai  Andheri West    2466          404       83.62           2
+6     Mumbai         Powai    2460          402       83.66           3
+7     Mumbai        Bandra    2487          405       83.72           4
+```
+
+Whitefield stands apart at 74.46%, while the Mumbai ranks are not meaningful because all four clusters sit between 83.43% and 83.72%.

@@ -26,3 +26,7 @@ on_time_flag = delivered["delivery_minutes"] <= 10
 print((on_time_flag.groupby(delivered["city"]).mean() * 100).round(2))
 print("A3 by week (SQL)")
 print(pd.read_sql(open("sql/03_by_week.sql").read(), con))
+print("B1 by time of day (SQL)")
+print(pd.read_sql(open("sql/04_by_daypart.sql").read(), con))
+print("B2 by cluster (SQL)")
+print(pd.read_sql(open("sql/05_by_cluster.sql").read(), con))
