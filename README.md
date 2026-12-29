@@ -134,3 +134,34 @@ Orders at exactly 10.0 minutes: 173
 
 173 orders sit at exactly 10.0 minutes. I publish the <= 10 version, because the brief says 10 minutes counts as on time. One symbol matters because `<` only counts orders under 10 minutes, so these 173 orders would become late and compliance would drop from 84.26% to 83.38%.
 
+
+## A3. Baseline in SQL
+
+Queries: `sql/01_overall.sql`, `sql/02_by_city.sql`, `sql/03_by_week.sql`.
+
+Output of `python analysis.py` (A3 part):
+
+```
+A3 overall (SQL)
+   orders  compliance
+0   19772       84.26
+A3 by city (SQL)
+        city  orders  compliance
+0  Bengaluru    9825       84.92
+1     Mumbai    9947       83.60
+A3 by city (pandas)
+city
+Bengaluru    84.92
+Mumbai       83.60
+Name: delivery_minutes, dtype: float64
+A3 by week (SQL)
+   week  orders  compliance
+0     1    4936       86.51
+1     2    4960       85.52
+2     3    4935       83.73
+3     4    4941       81.26
+```
+
+- SQL and pandas give the same figures, overall and by city.
+- Both cities are below the 90% target.
+- Compliance falls every week, from 86.51% in week 1 to 81.26% in week 4, a drop of 5.25 percentage points.
