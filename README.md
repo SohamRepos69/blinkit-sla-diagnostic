@@ -329,3 +329,102 @@ Ice Cream vs Grocery, outside Evening | gap: -0.11 | 95% CI: -0.25 to 0.02
 | Ice Cream vs Grocery, outside Evening | Yes | No clear difference |
 
 Ice Cream & Frozen is not a bottleneck. It only looks slower across all hours, and the gap disappears outside the evening, so what looks like a category problem is really the evening problem.
+
+## C1 to C3. Dashboard specification
+
+The full answers for C1, C2 and C3 are in `dashboard_spec.md`. All figures there come from the A3, B1, B2, B3 and B4 outputs above.
+## D1. First-read prompt
+
+**Task:** Give me a first read of `orders_raw.csv`, a file of delivery orders.
+
+**Context:** One row per order record. Text columns: order_id, customer_id, store_id, city, category, status. Date and time: order_ts. Whole numbers: items, order_value_inr. Decimals: distance_km, delivery_minutes (blank when cancelled). Status is "delivered" or "cancelled". An order is on time when delivery_minutes <= 10. Compliance = on-time delivered orders ÷ delivered orders.
+
+**Constraints:** Use only the listed columns. Compute every number with code. List your assumptions instead of guessing. If a number cannot be computed, say so. Check for duplicates, test records and different spellings before counting. Do not state causes.
+
+**Format:**
+1. Rows, columns and date range
+2. Column profile: type, blanks, distinct values
+3. Quality issues, with row counts
+4. Three headline numbers, each with the code used
+5. Questions for the data owner
+## D2. Audit of the AI draft
+
+```
+D2 proof
+1 raw rows: 20702 | real orders: 20432
+2 raw rows spelled exactly 'Mumbai': 3380 | all Mumbai: 9947
+3 columns: ['order_id', 'customer_id', 'store_id', 'city', 'order_ts', 'category', 'items', 'order_value_inr', 'distance_km', 'delivery_minutes', 'status']
+4 average minutes: 7.68 | late orders: 3113
+5 customers at 1.0 minute: ['test_01'] | fastest real order: 2.6
+6 drop in points: 5.25
+7 rider columns: []
+8 compliance outside Evening: 92.6 | Whitefield orders: 2478
+```
+
+Each claim is proved by the line with the same number above. The code is in `analysis.py`, under "D2 proof".
+
+| # | Quoted claim | Correct statement | Proof | Error type |
+|---|---|---|---|---|
+| 1 | "The file holds 20,702 orders" | It holds 20,702 rows but only 20,432 real orders | `len(raw)` and `len(orders)` | Duplicates and test rows counted |
+| 2 | "Mumbai delivered 3,380 orders" | Mumbai delivered 9,947 orders | `raw["city"] == "Mumbai"` gives 3,380, `len(mumbai)` gives 9,947 | Only one spelling counted |
+| 3 | "Average customer satisfaction is 4.2 out of 5" | This cannot be computed, because there is no satisfaction column | `list(raw.columns)` | Invented data |
+| 4 | "the 10-minute promise is met for almost every order" | 3,113 of 19,772 delivered orders were late, so compliance is 84.26% | `delivered["late"].sum()` | Average used to answer a question about a share |
+| 5 | "The fastest delivery took 1.0 minute, a new record" | 1.0 minute is only in the test records. The fastest real order took 2.6 minutes | `delivered["delivery_minutes"].min()` | Test data treated as real |
+| 6 | "a 12-point drop" | The drop is 5.25 points, from 86.51% to 81.26% | `weekly.iloc[0] - weekly.iloc[-1]` | Wrong arithmetic |
+| 7 | "caused by a shortage of riders" | Cause unknown, because the data has no rider column | `[c for c in raw.columns if "rider" in c]` is empty | Cause claimed without evidence |
+| 8 | "Delays are skyrocketing everywhere, so the worst cluster should be closed" | Outside the evening compliance is 92.6%, above the target, so it is not everywhere. Nothing in the data supports closing Whitefield | `delivered.loc[~evening, "on_time"].mean()` | Exaggeration and unsupported advice |
+
+## D3. Reusable pipeline
+
+Output of `python pipeline.py`:
+
+```
+Raw rows: 20702
+Duplicates removed: 240
+Test records removed: 30
+Clean rows: 20432
+Cancelled: 660
+Delivered: 19772
+Overall compliance: 84.26
+city
+Bengaluru    84.92
+Mumbai       83.60
+Worst cluster: Whitefield 74.46
+```
+
+These are the same figures as in A1 and A3. To use a new file, only the `RAW_FILE` line changes.
+
+## E1. Decision memo
+
+To: Regional operations director
+
+### Decision Required
+
+Approve a four-week evening trial with more riders and pre-packed popular items, and a study of whether Whitefield needs another store.
+
+### What We Found
+
+From 2 to 29 November 2026, 84.26% of delivered orders arrived within 10 minutes, against a target of 90%. Compliance fell from 86.51% in week 1 to 81.26% in week 4. Evening (19 to 21) is the main problem. It is the only day-part below the target, and the other four are all above 92%. Whitefield and Mumbai Fruits & Vegetables are the next two patterns. Ice Cream & Frozen looks weak but is not a bottleneck, because outside the evening it is not clearly slower than Grocery & Staples.
+
+### Evidence
+
+| Pattern | Orders | Compliance | Compared with | Excess late orders | Gap in mean minutes (95% CI) |
+|---|---|---|---|---|---|
+| Evening | 7,387 | 70.26% | Other day-parts: 92.19% to 92.89% | 1034.0 | 2.08 (2.0 to 2.15) |
+| Whitefield | 2,478 | 74.46% | Other clusters: 83.43% to 88.53% | 242.9 | 1.34 (1.23 to 1.45) |
+| Mumbai Fruits & Vegetables | 1,968 | 74.34% | Same category in Bengaluru: 85.99% | 195.1 | 1.33 (1.2 to 1.45), against other Mumbai categories |
+
+### Recommendation
+
+- **Add** riders between 19:00 and 22:00 in both cities. Owner: city operations heads. Due: 11 January 2027.
+- **Pack** the most popular items before 19:00 each day. Owner: dark-store managers. Due: 11 January 2027.
+- **Study** whether another store in Whitefield would shorten deliveries enough to justify its cost. Owner: Bengaluru operations head, with finance. Due: 29 January 2027.
+- **Test** pre-packed fruits and vegetables in two Mumbai stores. Owner: Mumbai operations head. Due: 18 January 2027.
+
+### Next Steps
+
+Check evening compliance every week during the trial and compare it with 70.26%. Decide on 8 February 2027 whether to continue. Start collecting rider numbers and packing times for each order.
+
+### Limitations
+
+The data is synthetic and covers only four weeks. It shows where and when orders are late, not why, so the cause is unknown. It has no rider, weather or staffing columns. The actions above are based on hypotheses, which is why they start as trials. One order can be in more than one pattern, so the excess late orders should not be added together.

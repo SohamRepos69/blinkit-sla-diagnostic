@@ -75,3 +75,18 @@ show_gap("Whitefield vs other clusters", delivered[whitefield], delivered[~white
 show_gap("Mumbai Fruits & Veg vs other Mumbai categories", mumbai[fruit], mumbai[~fruit])
 show_gap("Ice Cream vs Grocery, all hours", delivered[ice], delivered[grocery])
 show_gap("Ice Cream vs Grocery, outside Evening", delivered[ice & ~evening], delivered[grocery & ~evening])
+raw = pd.read_csv("orders_raw.csv")
+weekly = delivered.groupby(pd.to_datetime(delivered["order_ts"]).dt.strftime("%W"))["on_time"].mean()
+
+print("D2 proof")
+print("1 raw rows:", len(raw), "| real orders:", len(orders))
+print("2 raw rows spelled exactly 'Mumbai':", ((raw["city"] == "Mumbai") & (raw["status"] == "delivered")).sum(),
+      "| all Mumbai:", len(mumbai))
+print("3 columns:", list(raw.columns))
+print("4 average minutes:", round(delivered["delivery_minutes"].mean(), 2), "| late orders:", delivered["late"].sum())
+print("5 customers at 1.0 minute:", list(raw.loc[raw["delivery_minutes"] == 1, "customer_id"].unique()),
+      "| fastest real order:", delivered["delivery_minutes"].min())
+print("6 drop in points:", round(weekly.iloc[0] - weekly.iloc[-1], 2))
+print("7 rider columns:", [c for c in raw.columns if "rider" in c])
+print("8 compliance outside Evening:", round(delivered.loc[~evening, "on_time"].mean(), 2),
+      "| Whitefield orders:", whitefield.sum())
